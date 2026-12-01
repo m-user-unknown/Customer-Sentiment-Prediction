@@ -1046,6 +1046,16 @@ textarea::placeholder {
   color: #9c5652;
 }
 
+.request-status {
+  margin: 20px 0 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 13px;
+}
+
 /* Lower Grid - 2 Panel Layout */
 .lower-grid {
   margin: 24px 0 0;

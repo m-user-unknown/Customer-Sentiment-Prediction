@@ -86,6 +86,22 @@ For production deployment, set the same variable to your deployed backend URL, f
 VITE_API_URL=https://your-backend-domain.com
 ```
 
+The prediction service checks `GET /health` before each single or CSV prediction.
+If the backend is starting or the model is still initializing, the frontend shows
+the current status and retries health checks with bounded exponential backoff.
+Only after the backend reports a loaded model is the original prediction request
+sent, and prediction requests themselves are not automatically retried.
+
+Retry behavior can be configured at build time with these optional variables:
+
+| Variable | Default | Description |
+| --- | ---: | --- |
+| `VITE_API_MAX_ATTEMPTS` | `8` | Maximum health-check attempts per prediction |
+| `VITE_API_INITIAL_RETRY_DELAY_MS` | `1000` | Initial delay before retrying a health check |
+| `VITE_API_MAX_RETRY_DELAY_MS` | `10000` | Maximum exponential-backoff delay |
+| `VITE_API_HEALTH_TIMEOUT_MS` | `10000` | Timeout for each health check |
+| `VITE_API_PREDICTION_TIMEOUT_MS` | `60000` | Timeout for the prediction request |
+
 ## Installation
 
 From the frontend folder:
