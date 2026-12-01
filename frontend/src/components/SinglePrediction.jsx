@@ -40,9 +40,6 @@ export default function SinglePrediction({
           <button onClick={() => setReview("Not satisfied with the support")}>
             "Not satisfied"
           </button>
-          <button onClick={() => setReview("Excellent service")}>
-            "Excellent service"
-          </button>
         </div>
         <button
           className="primary-action"
