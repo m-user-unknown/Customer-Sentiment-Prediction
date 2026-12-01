@@ -29,9 +29,16 @@ def client(monkeypatch):
         def transform(self, features):
             return features
 
+    model_load_calls = []
+
     monkeypatch.setattr(app, "load_stopwords", lambda: set())
-    monkeypatch.setattr(app, "load_models", lambda: (FakeModel(), FakeScaler(), FakeVectorizer()))
+    def fake_load_models():
+        model_load_calls.append(None)
+        return FakeModel(), FakeScaler(), FakeVectorizer()
+
+    monkeypatch.setattr(app, "load_models", fake_load_models)
     with TestClient(app.app) as test_client:
+        test_client.app.state.model_load_calls = model_load_calls
         yield test_client
 
 
@@ -39,6 +46,17 @@ def test_health_model_info_and_examples(client):
     assert client.get("/health").json()["model"] == "loaded"
     assert client.get("/model-info").json()["supported_sentiment_classes"] == ["Positive", "Negative"]
     assert len(client.get("/examples").json()["examples"]) >= 2
+
+
+def test_health_checks_do_not_reload_model(client):
+    assert len(client.app.state.model_load_calls) == 1
+
+    for _ in range(3):
+        response = client.get("/health")
+        assert response.status_code == 200
+        assert response.json() == {"status": "ok", "api": "ok", "model": "loaded"}
+
+    assert len(client.app.state.model_load_calls) == 1
 
 
 def test_valid_single_prediction(client):

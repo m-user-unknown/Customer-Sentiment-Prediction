@@ -81,9 +81,12 @@ def get_int_setting(name: str, default: int) -> int:
 
 def get_cors_origins() -> list[str]:
     default_origins = (
-        "http://localhost:5173,http://127.0.0.1:5173,"
-        "http://0.0.0.0:5173,http://localhost:3000,"
-        "http://127.0.0.1:3000,http://0.0.0.0:3000,"
+        "http://localhost:5173,"
+        "http://127.0.0.1:5173,"
+        "http://0.0.0.0:5173,"
+        "http://localhost:3000,"
+        "http://127.0.0.1:3000,"
+        "http://0.0.0.0:3000,"
         "https://sentimentai-jet.vercel.app"
     )
     configured = os.getenv("CORS_ORIGINS", default_origins)
