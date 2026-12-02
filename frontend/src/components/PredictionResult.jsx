@@ -1,12 +1,6 @@
 import { AnimatePresence } from "framer-motion";
 
-export default function PredictionResult({
-  error,
-  result,
-  onClear,
-  canRetry,
-  onRetry,
-}) {
+export default function PredictionResult({ error, result, onClear }) {
   return (
     <AnimatePresence mode="wait">
       {(error || result) && (
@@ -15,9 +9,6 @@ export default function PredictionResult({
             {error ? "Something needs attention" : "Prediction result"}
           </strong>
           <span>{error || result}</span>
-          {error && canRetry && (
-            <button onClick={onRetry}>Retry connection</button>
-          )}
           <button onClick={onClear}>Clear</button>
         </div>
       )}

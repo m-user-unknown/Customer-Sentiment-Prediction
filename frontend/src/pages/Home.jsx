@@ -14,8 +14,6 @@ export default function Home({ state }) {
     downloadData,
     error,
     result,
-    requestStatus,
-    canRetry,
     graphImage,
     statistics,
     onFileUpload,
@@ -23,7 +21,6 @@ export default function Home({ state }) {
     onBulkPrediction,
     onDownload,
     onClear,
-    onRetry,
     onKeyDown,
     onNavigate,
   } = state;
@@ -93,12 +90,7 @@ export default function Home({ state }) {
           }}
         />
       </section>
-      {requestStatus && (
-        <p className="request-status" role="status" aria-live="polite">
-          {requestStatus}
-        </p>
-      )}
-      <PredictionResult {...{ error, result, onClear, canRetry, onRetry }} />
+      <PredictionResult {...{ error, result, onClear }} />
       <section className="lower-grid">
         <article className="info-panel output-panel">
           <h2 className="panel-title">

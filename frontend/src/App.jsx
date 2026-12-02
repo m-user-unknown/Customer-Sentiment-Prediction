@@ -39,32 +39,17 @@ export default function App() {
   const [uploadedFile, setUploadedFile] = React.useState(null);
   const [fileName, setFileName] = React.useState("");
   const [loading, setLoading] = React.useState(false);
-  const [requestStatus, setRequestStatus] = React.useState("");
-  const [canRetry, setCanRetry] = React.useState(false);
   const [error, setError] = React.useState(null);
   const [result, setResult] = React.useState(null);
   const [downloadData, setDownloadData] = React.useState(null);
   const [graphImage, setGraphImage] = React.useState(null);
   const [statistics, setStatistics] = React.useState(null);
-  const requestInProgress = React.useRef(false);
-  const retryAction = React.useRef(null);
-
   const clearResults = () => {
     setResult(null);
     setError(null);
     setDownloadData(null);
     setGraphImage(null);
     setStatistics(null);
-    setRequestStatus("");
-    setCanRetry(false);
-    retryAction.current = null;
-  };
-  const beginPrediction = () => {
-    if (requestInProgress.current) return false;
-    requestInProgress.current = true;
-    setLoading(true);
-    clearResults();
-    return true;
   };
   const onFileUpload = (event) => {
     const file = event.target.files?.[0];
@@ -77,56 +62,41 @@ export default function App() {
     setFileName(file.name);
     clearResults();
   };
-  const onSinglePrediction = async (text = review) => {
-    if (!text.trim()) {
+  const onSinglePrediction = async () => {
+    if (!review.trim()) {
       setError("Please enter some text to analyze");
       return;
     }
-    if (!beginPrediction()) return;
+    setLoading(true);
+    clearResults();
     try {
-      const data = await predictText(text, setRequestStatus);
+      const data = await predictText(review);
       setResult(data.prediction || data.sentiment || data.label || "Unknown");
-      setRequestStatus("Prediction completed.");
     } catch (requestError) {
-      setRequestStatus("");
       setError(`Error: ${requestError.message}`);
-      if (requestError.retryableBackendUnavailable) {
-        retryAction.current = () => onSinglePrediction(text);
-        setCanRetry(true);
-      }
     } finally {
       setLoading(false);
-      requestInProgress.current = false;
     }
   };
-  const onBulkPrediction = async (file = uploadedFile) => {
-    if (!file) {
+  const onBulkPrediction = async () => {
+    if (!uploadedFile) {
       setError("Please upload a CSV file first");
       return;
     }
-    if (!beginPrediction()) return;
+    setLoading(true);
+    clearResults();
     try {
-      const data = await predictCsv(file, setRequestStatus);
+      const data = await predictCsv(uploadedFile);
       if (data.graphData)
         setGraphImage(`data:image/png;base64,${data.graphData}`);
       if (data.statistics) setStatistics(JSON.parse(data.statistics));
       setDownloadData(data.blob);
       setResult("Bulk prediction completed");
-      setRequestStatus("Prediction completed.");
     } catch (requestError) {
-      setRequestStatus("");
       setError(`Error: ${requestError.message}`);
-      if (requestError.retryableBackendUnavailable) {
-        retryAction.current = () => onBulkPrediction(file);
-        setCanRetry(true);
-      }
     } finally {
       setLoading(false);
-      requestInProgress.current = false;
     }
-  };
-  const onRetry = () => {
-    if (!requestInProgress.current) retryAction.current?.();
   };
   const onDownload = () => {
     if (!downloadData) return;
@@ -160,14 +130,11 @@ export default function App() {
     result,
     graphImage,
     statistics,
-    requestStatus,
-    canRetry,
     onFileUpload,
     onSinglePrediction,
     onBulkPrediction,
     onDownload,
     onClear,
-    onRetry,
     onKeyDown,
     onNavigate: setPage,
   };
