@@ -87,7 +87,8 @@ def get_cors_origins() -> list[str]:
         "http://localhost:3000,"
         "http://127.0.0.1:3000,"
         "http://0.0.0.0:3000,"
-        "https://sentimentai-jet.vercel.app"
+        "https://sentimentai-jet.vercel.app",
+        "https://sentimentai.itsmrutyuverse.me/"
     )
     configured = os.getenv("CORS_ORIGINS", default_origins)
     return [origin.strip() for origin in configured.split(",") if origin.strip()]
