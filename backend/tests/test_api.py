@@ -41,6 +41,17 @@ def test_health_model_info_and_examples(client):
     assert len(client.get("/examples").json()["examples"]) >= 2
 
 
+def test_cors_origins_use_default_and_configured_values(monkeypatch):
+    monkeypatch.delenv("CORS_ORIGINS", raising=False)
+    assert app.get_cors_origins()[-2:] == [
+        "https://sentimentai-jet.vercel.app",
+        "https://sentimentai.itsmrutyuverse.me",
+    ]
+
+    monkeypatch.setenv("CORS_ORIGINS", "https://one.example, https://two.example")
+    assert app.get_cors_origins() == ["https://one.example", "https://two.example"]
+
+
 def test_valid_single_prediction(client):
     response = client.post("/predict", json={"text": "good product"})
     assert response.status_code == 200
