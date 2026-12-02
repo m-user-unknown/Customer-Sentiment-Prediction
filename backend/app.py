@@ -171,8 +171,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=get_cors_origins(),
     allow_credentials=True,
-    allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Content-Type"],
+    allow_methods=["*"],
+    allow_headers=["*"],
     expose_headers=["Content-Disposition", "X-Graph-Data", "X-Graph-Exists", "X-Sentiment-Statistics"],
 )
 
